@@ -20,6 +20,8 @@ func _on_mode_changed(is_touch: bool) -> void:
 		call_deferred("_layout_controls")
 
 func _layout_controls() -> void:
+	if not is_inside_tree():
+		return
 	var viewport_size := get_viewport().get_visible_rect().size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return

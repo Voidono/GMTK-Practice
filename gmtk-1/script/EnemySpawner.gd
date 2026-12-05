@@ -33,8 +33,13 @@ func _ready() -> void:
 	if show_debug_zone:
 		queue_redraw()
 	if spawn_start_delay <= 0.0:
-		for i in initial_spawn_count:
-			_try_spawn()
+		_spawn_initial_wave.call_deferred()
+
+func _spawn_initial_wave() -> void:
+	for i in initial_spawn_count:
+		if not is_inside_tree():
+			return
+		_try_spawn()
 
 func _process(delta: float) -> void:
 	_elapsed += _real_delta(delta)

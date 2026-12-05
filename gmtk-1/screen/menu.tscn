@@ -654,6 +654,15 @@ theme_override_fonts/font = ExtResource("7_v7uw0")
 theme_override_font_sizes/font_size = 200
 text = "ChronoSlasher"
 
+[node name="MusicSurvival" type="Button" parent="."]
+offset_left = 378.0
+offset_top = 448.0
+offset_right = 657.0
+offset_bottom = 506.0
+theme_override_font_sizes/font_size = 38
+text = "Music Survival"
+
+[connection signal="pressed" from="MusicSurvival" to="." method="_on_music_survival_pressed"]
 [connection signal="pressed" from="9PatchRed/Button" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="9PatchRed2/Button2" to="." method="_on_button_2_pressed"]
 [connection signal="pressed" from="9PatchRed3/Button3" to="." method="_on_button_3_pressed"]

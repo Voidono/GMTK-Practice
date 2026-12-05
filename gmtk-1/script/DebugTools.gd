@@ -5,14 +5,21 @@ extends Node
 
 var enabled := false
 var _overlay: DebugOverlay
+var _next_refresh_ms := 0
 
 func _ready() -> void:
 	enabled = OS.is_debug_build()
+	set_process(false)
+	set_process_unhandled_input(enabled)
+	if not enabled:
+		return
 	_overlay = DebugOverlay.new()
 	get_tree().root.call_deferred("add_child", _overlay)
 
 func _process(_delta: float) -> void:
-	if enabled and _overlay and _overlay.visible:
+	var now := Time.get_ticks_msec()
+	if now >= _next_refresh_ms:
+		_next_refresh_ms = now + 100
 		_overlay.refresh()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -33,8 +40,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	match key_event.keycode:
 		KEY_F3:
 			_overlay.visible = not _overlay.visible
+			set_process(_overlay.visible)
 			if _overlay.visible:
 				_overlay.refresh()
+				_next_refresh_ms = Time.get_ticks_msec() + 100
 			get_viewport().set_input_as_handled()
 		KEY_F4:
 			_refill_player_time()

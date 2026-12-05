@@ -45,10 +45,6 @@ func _ready() -> void:
 	if state_machine:
 		state_machine.process_mode = Node.PROCESS_MODE_DISABLED
 	character_sprite.animation_finished.connect(_on_character_sprite_animation_finished)
-	_movement_sound = AudioStreamPlayer2D.new()
-	_movement_sound.stream = MONSTER_STEP
-	_movement_sound.finished.connect(_on_movement_sound_finished)
-	add_child(_movement_sound)
 
 func take_damage(amount: int) -> void:
 	if health:
@@ -179,6 +175,11 @@ func _update_movement_sound(delta: float) -> void:
 	if not is_boss and soul_value < 12.0:
 		AudioManager.play_slime_jump(global_position)
 		return
+	if not _movement_sound:
+		_movement_sound = AudioStreamPlayer2D.new()
+		_movement_sound.stream = MONSTER_STEP
+		_movement_sound.finished.connect(_on_movement_sound_finished)
+		add_child(_movement_sound)
 	if is_boss:
 		if not _movement_sound.playing:
 			_movement_sound.play()

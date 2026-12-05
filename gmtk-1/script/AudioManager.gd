@@ -14,7 +14,6 @@ const SLIME_JUMP := preload("res://sound track/slime/slimejump.mp3")
 var _music: AudioStreamPlayer
 var _effects: AudioStreamPlayer
 var _slash: AudioStreamPlayer
-var _last_scene_path := ""
 var _last_hurt_time := -INF
 var _slime_jump: AudioStreamPlayer2D
 
@@ -26,14 +25,20 @@ func _ready() -> void:
 	add_child(_effects)
 	add_child(_slash)
 	get_tree().node_added.connect(_on_node_added)
+	get_tree().scene_changed.connect(_on_scene_changed)
+	_on_scene_changed.call_deferred()
 	call_deferred("_connect_existing_buttons")
 
-func _process(_delta: float) -> void:
+func _on_scene_changed() -> void:
 	var scene := get_tree().current_scene
-	var scene_path := scene.scene_file_path if scene else ""
-	if scene_path != _last_scene_path:
-		_last_scene_path = scene_path
-		_set_scene_music(scene_path)
+	if not scene:
+		return
+	_set_scene_music(scene.scene_file_path)
+	if _music.stream and not scene.tree_exiting.is_connected(_on_music_scene_exiting):
+		scene.tree_exiting.connect(_on_music_scene_exiting, CONNECT_ONE_SHOT)
+
+func _on_music_scene_exiting() -> void:
+	_set_scene_music("")
 
 func play_slash() -> void:
 	if not _slash.playing:
@@ -56,13 +61,13 @@ func play_player_step(position: Vector2) -> void:
 	step.play()
 
 func play_slime_jump(position: Vector2) -> void:
-	if is_instance_valid(_slime_jump) and _slime_jump.playing:
+	if not is_instance_valid(_slime_jump):
+		_slime_jump = AudioStreamPlayer2D.new()
+		_slime_jump.stream = SLIME_JUMP
+		get_tree().current_scene.add_child(_slime_jump)
+	elif _slime_jump.playing:
 		return
-	_slime_jump = AudioStreamPlayer2D.new()
-	_slime_jump.stream = SLIME_JUMP
 	_slime_jump.global_position = position
-	get_tree().current_scene.add_child(_slime_jump)
-	_slime_jump.finished.connect(_slime_jump.queue_free)
 	_slime_jump.play()
 
 func _set_scene_music(scene_path: String) -> void:
